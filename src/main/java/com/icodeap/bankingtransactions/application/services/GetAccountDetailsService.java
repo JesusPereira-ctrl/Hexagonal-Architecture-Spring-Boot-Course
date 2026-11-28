@@ -7,15 +7,17 @@ import com.icodeap.bankingtransactions.domain.exceptions.AccountNotFoundExceptio
 import com.icodeap.bankingtransactions.domain.models.Account;
 import com.icodeap.bankingtransactions.domain.models.AccountId;
 import com.icodeap.bankingtransactions.domain.ports.out.AccountRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@RequiredArgsConstructor
 public class GetAccountDetailsService implements GetAccountDetailsUseCase {
 
     private final AccountRepository accountRepository;
+
+    public GetAccountDetailsService(AccountRepository accountRepository) {
+        this.accountRepository = accountRepository;
+    }
 
     @Override
     @Transactional(readOnly = true)

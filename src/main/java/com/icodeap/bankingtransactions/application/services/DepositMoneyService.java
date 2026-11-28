@@ -9,15 +9,17 @@ import com.icodeap.bankingtransactions.domain.models.Account;
 import com.icodeap.bankingtransactions.domain.models.AccountId;
 import com.icodeap.bankingtransactions.domain.models.Money;
 import com.icodeap.bankingtransactions.domain.ports.out.AccountRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@RequiredArgsConstructor
 public class DepositMoneyService implements DepositMoneyUseCase {
 
     private final AccountRepository accountRepository;
+
+    public DepositMoneyService(AccountRepository accountRepository) {
+        this.accountRepository = accountRepository;
+    }
 
     @Override
     @Transactional
