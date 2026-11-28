@@ -5,7 +5,6 @@ import com.icodeap.bankingtransactions.domain.exceptions.NegativeMoneyException;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -48,7 +47,7 @@ public class Account {
     }
 
     public List<Transaction> getTransactions() {
-        return Collections.unmodifiableList(this.transactions);
+        return this.transactions;
     }
 
     public AccountId getId() {

@@ -2,17 +2,17 @@ package com.icodeap.bankingtransactions.infrastructure.web.controllers;
 
 import com.icodeap.bankingtransactions.application.dtos.AccountDetailsDto;
 import com.icodeap.bankingtransactions.application.dtos.CreateAccountCommand;
+import com.icodeap.bankingtransactions.application.dtos.DepositMoneyCommand;
 import com.icodeap.bankingtransactions.application.ports.in.CreateAccountUseCase;
+import com.icodeap.bankingtransactions.application.ports.in.DepositMoneyUseCase;
 import com.icodeap.bankingtransactions.infrastructure.web.dtos.AccountResponse;
 import com.icodeap.bankingtransactions.infrastructure.web.dtos.CreateAccountRequest;
+import com.icodeap.bankingtransactions.infrastructure.web.dtos.DepositRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/account")
@@ -20,11 +20,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class AccountController {
 
     private final CreateAccountUseCase createAccountUseCase;
+    private final DepositMoneyUseCase depositMoneyUseCase;
 
     @PostMapping
     public ResponseEntity<AccountResponse> create(@RequestBody @Valid CreateAccountRequest request) {
         CreateAccountCommand command = new CreateAccountCommand(request.customerId(), request.initialBalance());
         AccountDetailsDto dto = createAccountUseCase.createAccount(command);
         return ResponseEntity.status(HttpStatus.CREATED).body(AccountResponse.fromDto(dto));
+    }
+
+    @PostMapping("/deposit/{id}")
+    public ResponseEntity<AccountResponse> deposit(@PathVariable String id, @RequestBody @Valid DepositRequest request) {
+        DepositMoneyCommand command = new DepositMoneyCommand(id, request.amount());
+        AccountDetailsDto dto = depositMoneyUseCase.deposit(command);
+        return ResponseEntity.status(HttpStatus.OK).body(AccountResponse.fromDto(dto));
     }
 }
