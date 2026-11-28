@@ -6,6 +6,7 @@ import com.icodeap.bankingtransactions.application.dtos.DepositMoneyCommand;
 import com.icodeap.bankingtransactions.application.dtos.WithdrawMoneyCommand;
 import com.icodeap.bankingtransactions.application.ports.in.CreateAccountUseCase;
 import com.icodeap.bankingtransactions.application.ports.in.DepositMoneyUseCase;
+import com.icodeap.bankingtransactions.application.ports.in.GetAccountDetailsUseCase;
 import com.icodeap.bankingtransactions.application.ports.in.WithdrawMoneyUseCase;
 import com.icodeap.bankingtransactions.infrastructure.web.dtos.AccountResponse;
 import com.icodeap.bankingtransactions.infrastructure.web.dtos.CreateAccountRequest;
@@ -25,6 +26,7 @@ public class AccountController {
     private final CreateAccountUseCase createAccountUseCase;
     private final DepositMoneyUseCase depositMoneyUseCase;
     private final WithdrawMoneyUseCase withdrawMoneyUseCase;
+    private final GetAccountDetailsUseCase getAccountDetailsUseCase;
 
     @PostMapping
     public ResponseEntity<AccountResponse> create(@RequestBody @Valid CreateAccountRequest request) {
@@ -44,6 +46,12 @@ public class AccountController {
     public ResponseEntity<AccountResponse> withdraw(@PathVariable String id, @RequestBody @Valid WithdrawRequest request) {
         WithdrawMoneyCommand command = new WithdrawMoneyCommand(id, request.amount());
         AccountDetailsDto dto = withdrawMoneyUseCase.withdraw(command);
+        return ResponseEntity.status(HttpStatus.OK).body(AccountResponse.fromDto(dto));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<AccountResponse> getById(@PathVariable String id) {
+        AccountDetailsDto dto = getAccountDetailsUseCase.getById(id);
         return ResponseEntity.status(HttpStatus.OK).body(AccountResponse.fromDto(dto));
     }
 }
