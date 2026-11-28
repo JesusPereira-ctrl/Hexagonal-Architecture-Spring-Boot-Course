@@ -1,7 +1,10 @@
 package com.icodeap.bankingtransactions.domain.models;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 public class Account {
 
@@ -20,13 +23,28 @@ public class Account {
     }
 
     public void deposit(Money amount) {
+        Objects.requireNonNull(amount, "Deposit amount must not be null");
+        if (amount.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Deposit amount must be greater than zero");
+        }
         this.balance = this.balance.add(amount);
         this.transactions.add(new Transaction(TransactionType.DEPOSIT, amount));
     }
 
     public void withdraw(Money amount) {
+        Objects.requireNonNull(amount, "Withdraw amount must not be null");
+        if (amount.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Withdraw amount must be greater than zero");
+        }
         Money newBalance = this.balance.subtract(amount);
+        if (newBalance.isNegative()) {
+            throw new IllegalArgumentException("Insufficient funds to withdraw");
+        }
         this.balance = newBalance;
         this.transactions.add(new Transaction(TransactionType.WITHDRAW, amount));
+    }
+
+    public List<Transaction> getTransactions() {
+        return Collections.unmodifiableList(this.transactions);
     }
 }
