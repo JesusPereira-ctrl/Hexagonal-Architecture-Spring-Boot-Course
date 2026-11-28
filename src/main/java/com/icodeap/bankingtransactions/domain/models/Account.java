@@ -1,5 +1,8 @@
 package com.icodeap.bankingtransactions.domain.models;
 
+import com.icodeap.bankingtransactions.domain.exceptions.InsufficientBalanceException;
+import com.icodeap.bankingtransactions.domain.exceptions.NegativeMoneyException;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,7 +28,7 @@ public class Account {
     public void deposit(Money amount) {
         Objects.requireNonNull(amount, "Deposit amount must not be null");
         if (amount.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Deposit amount must be greater than zero");
+            throw new NegativeMoneyException("Deposit amount must be greater than zero");
         }
         this.balance = this.balance.add(amount);
         this.transactions.add(new Transaction(TransactionType.DEPOSIT, amount));
@@ -34,11 +37,11 @@ public class Account {
     public void withdraw(Money amount) {
         Objects.requireNonNull(amount, "Withdraw amount must not be null");
         if (amount.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Withdraw amount must be greater than zero");
+            throw new NegativeMoneyException("Withdraw amount must be greater than zero");
         }
         Money newBalance = this.balance.subtract(amount);
         if (newBalance.isNegative()) {
-            throw new IllegalArgumentException("Insufficient funds to withdraw");
+            throw new InsufficientBalanceException("Insufficient funds to withdraw");
         }
         this.balance = newBalance;
         this.transactions.add(new Transaction(TransactionType.WITHDRAW, amount));
