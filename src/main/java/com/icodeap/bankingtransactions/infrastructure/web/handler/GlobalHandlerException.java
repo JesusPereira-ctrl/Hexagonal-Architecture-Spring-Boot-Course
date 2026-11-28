@@ -76,4 +76,22 @@ public class GlobalHandlerException {
                 fieldError.getDefaultMessage() != null ? fieldError.getDefaultMessage() : "invalid value"
         );
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorMessage> handlerGenericError(
+            Exception ex,
+            HttpServletRequest request
+    ) {
+        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+        String message = "Unexpected error";
+        ErrorMessage errorMessage = new ErrorMessage(
+                status.value(),
+                status.getReasonPhrase(),
+                message,
+                request.getRequestURI(),
+                Instant.now(),
+                List.of(ex.getClass().getSimpleName())
+        );
+        return ResponseEntity.status(status).body(errorMessage);
+    }
 }
