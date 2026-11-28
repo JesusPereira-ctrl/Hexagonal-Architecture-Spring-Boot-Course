@@ -1,0 +1,12 @@
+services:
+  db:
+    container_name: mysql_database
+    restart: always
+    image: mysql:9-oracle
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: 5696
+      MYSQL_DATABASE: bankingDB
+    volumes:
+      - ./mysql_data:/var/lib/mysql
