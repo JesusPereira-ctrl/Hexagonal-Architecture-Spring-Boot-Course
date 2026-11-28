@@ -1,6 +1,7 @@
 package com.icodeap.bankingtransactions.infrastructure.web.handler;
 
 import com.icodeap.bankingtransactions.domain.exceptions.AccountNotFoundException;
+import com.icodeap.bankingtransactions.domain.exceptions.InsufficientBalanceException;
 import com.icodeap.bankingtransactions.infrastructure.web.dtos.ErrorMessage;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,23 @@ public class GlobalHandlerException {
             HttpServletRequest request
     ) {
         HttpStatus status = HttpStatus.NOT_FOUND;
+        ErrorMessage errorMessage = new ErrorMessage(
+                status.value(),
+                status.getReasonPhrase(),
+                ex.getMessage(),
+                request.getRequestURI(),
+                Instant.now(),
+                List.of()
+        );
+        return ResponseEntity.status(status).body(errorMessage);
+    }
+
+    @ExceptionHandler(InsufficientBalanceException.class)
+    public ResponseEntity<ErrorMessage> handleInsufficientBalance(
+            InsufficientBalanceException ex,
+            HttpServletRequest request
+    ) {
+        HttpStatus status = HttpStatus.BAD_REQUEST;
         ErrorMessage errorMessage = new ErrorMessage(
                 status.value(),
                 status.getReasonPhrase(),
