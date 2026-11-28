@@ -1,4 +1,4 @@
-package com.icodeap.bankingtransactions.infrastructure.persistence.entities;
+package com.icodeap.bankingtransactions.infrastructure.persistence;
 
 import jakarta.persistence.*;
 import lombok.Getter;
