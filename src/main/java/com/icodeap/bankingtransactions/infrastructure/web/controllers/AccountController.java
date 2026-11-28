@@ -3,11 +3,14 @@ package com.icodeap.bankingtransactions.infrastructure.web.controllers;
 import com.icodeap.bankingtransactions.application.dtos.AccountDetailsDto;
 import com.icodeap.bankingtransactions.application.dtos.CreateAccountCommand;
 import com.icodeap.bankingtransactions.application.dtos.DepositMoneyCommand;
+import com.icodeap.bankingtransactions.application.dtos.WithdrawMoneyCommand;
 import com.icodeap.bankingtransactions.application.ports.in.CreateAccountUseCase;
 import com.icodeap.bankingtransactions.application.ports.in.DepositMoneyUseCase;
+import com.icodeap.bankingtransactions.application.ports.in.WithdrawMoneyUseCase;
 import com.icodeap.bankingtransactions.infrastructure.web.dtos.AccountResponse;
 import com.icodeap.bankingtransactions.infrastructure.web.dtos.CreateAccountRequest;
 import com.icodeap.bankingtransactions.infrastructure.web.dtos.DepositRequest;
+import com.icodeap.bankingtransactions.infrastructure.web.dtos.WithdrawRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,6 +24,7 @@ public class AccountController {
 
     private final CreateAccountUseCase createAccountUseCase;
     private final DepositMoneyUseCase depositMoneyUseCase;
+    private final WithdrawMoneyUseCase withdrawMoneyUseCase;
 
     @PostMapping
     public ResponseEntity<AccountResponse> create(@RequestBody @Valid CreateAccountRequest request) {
@@ -33,6 +37,13 @@ public class AccountController {
     public ResponseEntity<AccountResponse> deposit(@PathVariable String id, @RequestBody @Valid DepositRequest request) {
         DepositMoneyCommand command = new DepositMoneyCommand(id, request.amount());
         AccountDetailsDto dto = depositMoneyUseCase.deposit(command);
+        return ResponseEntity.status(HttpStatus.OK).body(AccountResponse.fromDto(dto));
+    }
+
+    @PostMapping("/withdraw/{id}")
+    public ResponseEntity<AccountResponse> withdraw(@PathVariable String id, @RequestBody @Valid WithdrawRequest request) {
+        WithdrawMoneyCommand command = new WithdrawMoneyCommand(id, request.amount());
+        AccountDetailsDto dto = withdrawMoneyUseCase.withdraw(command);
         return ResponseEntity.status(HttpStatus.OK).body(AccountResponse.fromDto(dto));
     }
 }
