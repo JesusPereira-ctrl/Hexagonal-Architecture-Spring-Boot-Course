@@ -50,4 +50,8 @@ public class Account {
     public List<Transaction> getTransactions() {
         return Collections.unmodifiableList(this.transactions);
     }
+
+    public Money getBalance() {
+        return balance;
+    }
 }
